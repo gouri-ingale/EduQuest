@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Code Builder — Programming Q&A Game</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="../leaderboard.css" />
+</head>
+<body>
+  <div class="game-wrap">
+    <header class="topbar">
+      <div class="logo">Code<span>Builder</span></div>
+      <div class="meta">
+        <div class="level">Level: <span id="level">1</span></div>
+        <div class="score">Score: <span id="score">0</span></div>
+      </div>
+    </header>
+
+    <main class="stage">
+      <div class="left-panel">
+        <div class="question-card">
+          <h2>Question</h2>
+          <p id="question">Loading...</p>
+        </div>
+
+        <div class="slots" id="slots" aria-live="polite"></div>
+
+        <div class="controls">
+          <button id="skip" class="btn ghost">Skip</button>
+          <button id="next" class="btn primary" disabled>Next</button>
+        </div>
+      </div>
+
+      <div class="right-panel">
+        <div class="timer-card">
+          <h3>Time left</h3>
+          <div class="timer-bar-outer"><div id="timerBar" class="timer-bar"></div></div>
+          <div id="timeText" class="time-text">--s</div>
+        </div>
+
+        <div class="letters-card">
+          <h3>Letters</h3>
+          <div id="letters" class="letters"></div>
+        </div>
+
+        <div class="hint-card">
+          <h3>Hint</h3>
+          <div id="hint">Try to recall core OOP concepts, data-structures and keywords.</div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <small>Drag letters into slots to form the correct answer. Faster answers = higher score. </small>
+    </footer>
+  </div>
+
+  <script src="../leaderboard.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

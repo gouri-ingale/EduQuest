@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Coding Race Game</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="../leaderboard.css" />
+</head>
+
+<body>
+
+<div class="wrap">
+
+    <!-- ========================= -->
+    <!-- INSTRUCTION SCREEN -->
+    <!-- ========================= -->
+    <div id="screen-instructions" class="screen card">
+        <div class="intro">
+            <h1>⚡Coding race⚡</h1>
+            <p class="muted"><h3>Solve 5 coding questions to reach the destination!</h3></p>
+
+            <ul class="howto">
+                <li>Read the question carefully</li>
+                <li>Write the correct code in the box</li>
+                <li>Press <b>Submit</b> or Ctrl+Enter</li>
+                <li>Wrong answer = you lose immediately</li>
+                <li>Get all 5 right → Reach the flag!</li>
+            </ul>
+
+            <button id="startBtn" class="btn primary" style="margin-top:20px;">Start Game</button>
+        </div>
+    </div>
+
+  
+    <div id="screen-game" class="screen card hidden">
+
+        <div class="game-header">
+            <h2 id="question-text">Question appears here...</h2>
+            <div class="progress-pill" id="progress-pill">0 / 5</div>
+        </div>
+
+        <div class="arena">
+            <div class="track">
+                <div class="runner"></div>
+                <div class="flag"></div>
+                <div class="finish-glow"></div>
+            </div>
+        </div>
+
+        <div class="editor">
+            <textarea id="answer-box" placeholder="Write your code here..."></textarea>
+
+            <div class="controls">
+                <button id="submitBtn" class="btn primary">Submit</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================= -->
+    <!-- RESULT SCREEN -->
+    <!-- ========================= -->
+    <div id="screen-result" class="screen card hidden">
+        <div class="result-card result-show">
+            <h1 id="result-text" class="result-text">Result Here</h1>
+
+            <div class="result-actions">
+                <button class="btn ghost" onclick="location.reload()">Play Again</button>
+            </div>
+            <div id="leaderboard"></div>
+        </div>
+    </div>
+
+</div>
+
+<script src="script.js"></script>
+<script src="../leaderboard.js"></script>
+<script>
+    createLeaderboard("leaderboard", "coding-race-game", { compact: true });
+</script>
+
+</body>
+</html>

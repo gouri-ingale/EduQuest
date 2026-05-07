@@ -1,0 +1,149 @@
+:root{
+  --neon-cyan:#7af0ff;
+  --neon-magenta:#ff48c4;
+  --panel: rgba(0,0,0,0.55);
+  --glass: rgba(255,255,255,0.03);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  color: #e7f9ff;
+  height:100vh;
+  overflow:hidden;
+  /* Purple neon cyber grid (CSS-generated) */
+  background:
+    radial-gradient(ellipse at 10% 10%, rgba(255,120,255,0.06), transparent 15%),
+    linear-gradient(180deg,#0b0014 0%, #12001f 60%),
+    repeating-linear-gradient(0deg, transparent 0 48px, rgba(255,0,255,0.04) 48px 50px),
+    repeating-linear-gradient(90deg, transparent 0 48px, rgba(255,0,255,0.04) 48px 50px);
+  /* optional uploaded image overlay for texture — developer-supplied path */
+  background-image:
+    url('/mnt/data/0b41cf62-c06b-4ab1-95a1-69cfe905acaf.png'),
+    radial-gradient(ellipse at 10% 10%, rgba(255,120,255,0.06), transparent 15%),
+    linear-gradient(180deg,#0b0014 0%, #12001f 60%);
+  background-blend-mode: overlay, normal, normal;
+  background-size: cover, auto, auto;
+}
+
+/* Generic screen styling */
+.screen{
+  position:fixed;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:10;
+}
+
+/* Start screen card */
+.start-card{
+  max-width:720px;
+  width:84%;
+  background: linear-gradient(180deg, rgba(0,0,0,0.6), rgba(0,0,0,0.45));
+  border: 1px solid rgba(255,255,255,0.05);
+  padding:34px;
+  border-radius:14px;
+  text-align:center;
+  box-shadow: 0 20px 50px rgba(15,5,40,0.6), 0 0 60px rgba(255,0,255,0.04) inset;
+}
+.start-card h1{ font-size:36px; margin-bottom:12px; color:var(--neon-magenta); text-shadow:0 0 18px rgba(255,72,196,0.12) }
+.start-card p{ margin-bottom:20px; color:#dfeffc; font-size:18px; line-height:1.3 }
+.primary{
+  padding:12px 28px;
+  border-radius:10px;
+  background: linear-gradient(90deg,var(--neon-magenta), var(--neon-cyan));
+  color:#05131a;
+  border:none;
+  font-size:18px;
+  cursor:pointer;
+  box-shadow: 0 14px 40px rgba(124,48,180,0.12);
+}
+
+/* Game container UI elements */
+.hidden{ display:none; }
+#gameContainer{ position:fixed; inset:0; z-index:1; }
+
+/* Canvas full-screen (positioned) */
+#gameCanvas{
+  position:fixed;
+  left:0; top:0;
+  width:100vw; height:100vh;
+  z-index:2;
+  display:block;
+}
+
+/* Question tracker top-right */
+#questionTracker{
+  position:fixed;
+  top:16px; right:16px;
+  padding:8px 14px;
+  background: var(--panel);
+  border-radius:10px;
+  border:1px solid rgba(255,255,255,0.04);
+  font-weight:600;
+  z-index:6;
+  color:var(--neon-cyan);
+}
+
+/* Question box top-left */
+#questionBox{
+  position:fixed;
+  top:16px; left:16px;
+  padding:10px 16px;
+  background: var(--panel);
+  border-radius:10px;
+  border:1px solid rgba(255,255,255,0.03);
+  z-index:6;
+  max-width:60%;
+  font-weight:600;
+}
+
+/* Score bottom-right */
+#scoreBox{
+  position:fixed;
+  right:18px;
+  bottom:18px;
+  padding:8px 12px;
+  background: var(--panel);
+  border-radius:8px;
+  border:1px solid rgba(255,255,255,0.03);
+  z-index:6;
+  color:var(--neon-cyan);
+  font-weight:700;
+}
+
+/* End screen */
+.end-card{
+  background:linear-gradient(180deg,rgba(0,0,0,0.65),rgba(0,0,0,0.5));
+  padding:28px; border-radius:12px; text-align:center; width:84%; max-width:520px;
+  border:1px solid rgba(255,255,255,0.03);
+}
+.end-buttons{ margin-top:16px; display:flex; gap:12px; justify-content:center; }
+.end-card h2{ color:var(--neon-cyan); margin-bottom:12px }
+.end-card p{ font-size:18px; margin-bottom:6px }
+.end-card button{ padding:10px 18px; border-radius:8px; border:none; cursor:pointer }
+#goBack{ background:transparent; color:#eaf9ff; border:1px solid rgba(255,255,255,0.06) }
+
+@media (max-width:720px){
+  .start-card{ padding:20px; }
+  .start-card h1{ font-size:28px }
+  #questionBox{ max-width:60vw; font-size:14px }
+}
+
+.option-box {
+    width: 120px;
+    height: 60px;
+    background-color: #ffffff;
+    color: black;
+    border: 2px solid black;
+    display: flex;
+    justify-content: center;   /* horizontal center */
+    align-items: center;       /* vertical center */
+    text-align: center;        /* ensures multi-line stays centered */
+    border-radius: 8px;
+    position: absolute;
+    font-weight: bold;
+    font-size: 18px;
+}
+

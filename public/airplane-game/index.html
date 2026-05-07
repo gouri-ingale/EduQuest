@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Airplane MCQ Flying Game</title>
+
+  <!-- font-awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- local stylesheet -->
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../leaderboard.css">
+</head>
+<body>
+  <div class="game-container">
+    <canvas id="game-canvas"></canvas>
+
+    <div class="game-ui">
+      <div class="stats-container">
+        <div class="stat">Score: <span class="stat-value" id="score-value">0</span></div>
+        <div class="stat">Distance: <span class="stat-value" id="distance-value">0</span>m</div>
+        <div class="stat">Questions: <span class="stat-value" id="question-count">0/5</span></div>
+      </div>
+
+      <div class="current-question">
+        <div class="question-number">Question <span id="question-number">1</span></div>
+        <div class="question-text" id="question-text">What is the capital of France?</div>
+      </div>
+
+      <div class="control-hint">Use Arrow Keys to Fly</div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+
+    <div class="instructions" id="instructions">
+      <h2>Airplane MCQ Challenge</h2>
+      <p>Fly through the correct answers to score points!</p>
+      <p>Use the <strong>Arrow Keys</strong> to control your airplane:</p>
+      <p>↑ Up | ↓ Down | ← Left | → Right</p>
+      <p>Fly through the square answer boxes to select them!</p>
+      <button class="start-btn" id="start-btn">
+        <i class="fas fa-play"></i> Start Game
+      </button>
+    </div>
+
+    <div class="result-screen" id="result-screen">
+      <h2 class="result-title">Flight Completed!</h2>
+      <div class="result-score" id="final-score">0%</div>
+      <p class="result-message" id="result-message">You've successfully completed the mission!</p>
+      <button class="btn btn-restart" id="restart-end-btn">
+        <i class="fas fa-redo"></i> Play Again
+      </button>
+      <div id="leaderboard"></div>
+    </div>
+  </div>
+
+  <!-- local script -->
+  <script src="script.js"></script>
+  <script src="../leaderboard.js"></script>
+  <script>
+    createLeaderboard("leaderboard", "airplane-game", { compact: true });
+  </script>
+</body>
+</html>

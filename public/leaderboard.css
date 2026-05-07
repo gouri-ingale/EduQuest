@@ -1,0 +1,95 @@
+.leaderboard-panel {
+  width: min(920px, calc(100% - 32px));
+  margin: 22px auto;
+  padding: 18px;
+  border: 1px solid rgba(255,255,255,0.16);
+  border-radius: 12px;
+  background: rgba(0,0,0,0.72);
+  color: #fff;
+  box-shadow: 0 18px 44px rgba(0,0,0,0.24);
+}
+
+.leaderboard-panel.compact {
+  position: relative;
+  z-index: 10;
+  max-height: 360px;
+  overflow: auto;
+}
+
+.leaderboard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.leaderboard-title {
+  color: #7dd3fc;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.leaderboard-select {
+  min-width: 190px;
+  padding: 10px 12px;
+  border: 1px solid rgba(125,211,252,0.35);
+  border-radius: 8px;
+  background: rgba(4,13,28,0.92);
+  color: #fff;
+  font-weight: 700;
+}
+
+.leaderboard-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.leaderboard-table th,
+.leaderboard-table td {
+  padding: 11px 10px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  text-align: left;
+}
+
+.leaderboard-table th {
+  color: rgba(255,255,255,0.72);
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.leaderboard-rank {
+  width: 70px;
+  color: #facc15;
+  font-weight: 900;
+}
+
+.leaderboard-score,
+.leaderboard-percent {
+  width: 110px;
+  font-weight: 800;
+}
+
+.leaderboard-empty {
+  padding: 18px;
+  color: rgba(255,255,255,0.78);
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .leaderboard-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .leaderboard-select {
+    width: 100%;
+  }
+
+  .leaderboard-table th,
+  .leaderboard-table td {
+    padding: 10px 6px;
+    font-size: 13px;
+  }
+}

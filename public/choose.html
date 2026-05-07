@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Choose a Game</title>
+
+  <link rel="stylesheet" href="choose.css">
+  <link rel="stylesheet" href="leaderboard.css">
+</head>
+<body>
+  <main class="choose-root">
+    <h1 class="page-title">Choose a Game</h1>
+
+    <div class="choices">
+      <button class="choice-card" id="airplane-card" aria-label="Airplane game">
+        <div class="thumb">
+          <!-- your uploaded airplane thumbnail (local path) -->
+          <img src="images/airplane-game.png" alt="Airplane">
+        </div>
+        <div class="meta">
+          <h2>Airplane</h2>
+          <p>Fly and answer MCQs — pilot your plane through correct answers.</p>
+        </div>
+      </button>
+
+      <button class="choice-card" id="shooter-card" aria-label="Gun shooter game">
+        <div class="thumb icon-only">
+          <!-- simple icon -->
+          <img src="images/gun-shooter.png" alt="Airplane">
+        </div>
+        <div class="meta">
+          <h2>Gun Shooter</h2>
+          <p>Aim, shoot, and survive. (Placeholder)</p>
+        </div>
+      </button>
+
+
+      <button class="choice-card" id="bubble-card" aria-label="Bubble game">
+        <div class="thumb">
+          <!-- using uploaded image from your environment as a catchy thumbnail -->
+          <img src="images/bubble-game.png" alt="Bubble Game Thumbnail">
+        </div>
+        <div class="meta">
+          <h2>Bubble Pop Quiz</h2>
+          <p>Pop the correct bubble (option) before it floats away.</p>
+        </div>
+      </button>
+       <button class="choice-card" id="word-builder-card" aria-label="Bubble game">
+        <div class="thumb">
+          <!-- using uploaded image from your environment as a catchy thumbnail -->
+          <img src="images/word-builder.png" alt="word-builder-card-thumbnail">
+        </div>
+        <div class="meta">
+          <h2>Word Builder Game</h2>
+          <p>Build the correct words before the time runs away.</p>
+        </div>
+      </button>
+       <button class="choice-card" id="race-card" aria-label="race game">
+        <div class="thumb">
+          <!-- using uploaded image from your environment as a catchy thumbnail -->
+          <img src="images/race-game.png" alt="Race Game Thumbnail">
+        </div>
+        <div class="meta">
+          <h2>Race game</h2>
+          <p>Complete the race as soon as possible.</p>
+        </div>
+      </button>
+    </div>
+
+    <div class="hint">Click a card to open that game. <a class="leaderboard-link" href="leaderboard.html">View all leaderboards</a></div>
+    <div id="leaderboard"></div>
+  </main>
+
+  <script src="choose.js"></script>
+  <script src="leaderboard.js"></script>
+  <script>
+    createLeaderboard("leaderboard", "airplane-game");
+  </script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cyber Neon Shooter Quiz</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="../leaderboard.css" />
+</head>
+<body>
+
+  <!-- START SCREEN -->
+  <div id="startScreen" class="screen">
+    <div class="start-card">
+      <h1>CYBER SHOOTER QUIZ</h1>
+      <p>Answer questions by shooting the correct falling box. 5 questions • 10 points each</p>
+      <button id="startBtn" class="primary">Start Game</button>
+    </div>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div id="gameContainer" class="hidden">
+    <!-- Right-top question tracker -->
+    <div id="questionTracker">Question: 1 / 5</div>
+
+    <!-- Left-top question text -->
+    <div id="questionBox">Loading question...</div>
+
+    <!-- Score (bottom-right) -->
+    <div id="scoreBox">Score: 0</div>
+
+    <!-- Canvas -->
+    <canvas id="gameCanvas" tabindex="0"></canvas>
+  </div>
+
+  <!-- END SCREEN -->
+  <div id="endScreen" class="screen hidden">
+    <div class="end-card">
+      <h2>Mission Complete</h2>
+      <p id="finalScore">Score: 0 / 50</p>
+      <div class="end-buttons">
+        <button id="playAgain" class="primary">Play Again</button>
+        <button id="goBack">Go Back</button>
+      </div>
+      <div id="leaderboard"></div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+  <script src="../leaderboard.js"></script>
+  <script>
+    createLeaderboard("leaderboard", "shooter-game", { compact: true });
+  </script>
+</body>
+</html>
