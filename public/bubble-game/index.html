@@ -1,48 +1,123 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Bubble Popper Quiz</title>
-  <link rel="stylesheet" href="style.css" />
-  <link rel="stylesheet" href="../leaderboard.css" />
-</head>
-<body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+    <title>Bubble Pop Math</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
 
-  <div id="startScreen" class="screen">
-    <div class="start-card">
-      <h1>CYBER SHOOTER QUIZ</h1>
-      <p>Click the correct falling circle within 4 seconds to score! 5 questions • 10 points each</p>
-      <button id="startBtn" class="primary">Start Game</button>
-    </div>
-  </div>
+    <!-- WELCOME SCREEN -->
+    <div id="screen-welcome" class="screen active">
+      <div class="bg-bubbles" id="bg-bubbles"></div>
+      <div class="welcome-card">
+        <div class="logo-bounce">🫧</div>
+        <h1 class="game-title">Bubble Pop<br /><span>Math</span></h1>
+        <p class="subtitle">Pop the bubble with the correct answer before it escapes!</p>
 
-  <div id="gameContainer" class="hidden">
-    <div id="questionTracker">Question: 1 / 5</div>
+        <div class="field-group">
+          <label for="player-name">Your Name</label>
+          <input id="player-name" type="text" placeholder="Enter your name…" maxlength="20" autocomplete="off" />
+        </div>
 
-    <div id="questionBox">Loading question...</div>
+        <div class="field-group">
+          <label>Difficulty</label>
+          <div class="diff-row">
+            <button class="diff-btn active" data-diff="easy">🌊 Easy</button>
+            <button class="diff-btn" data-diff="medium">🌀 Medium</button>
+            <button class="diff-btn" data-diff="hard">🔥 Hard</button>
+          </div>
+        </div>
 
-    <div id="scoreBox">Score: 0</div>
-
-    <canvas id="gameCanvas" tabindex="0"></canvas>
-  </div>
-
-  <div id="endScreen" class="screen hidden">
-    <div class="end-card">
-      <h2>Mission Complete</h2>
-      <p id="finalScore">Score: 0 / 50</p>
-      <div class="end-buttons">
-        <button id="playAgain" class="primary">Play Again</button>
-        <button id="goBack">Go Back</button>
+        <button id="btn-start" class="btn btn-primary">▶ Start Game</button>
+        <button id="btn-leaderboard-main" class="btn btn-ghost">🏆 Leaderboard</button>
       </div>
-      <div id="leaderboard"></div>
     </div>
-  </div>
 
-  <script src="script.js"></script>
-  <script src="../leaderboard.js"></script>
-  <script>
-    createLeaderboard("leaderboard", "bubble-game", { compact: true });
-  </script>
-</body>
+    <!-- GAME SCREEN -->
+    <div id="screen-game" class="screen">
+      <div class="game-hud">
+        <div class="hud-pill">
+          <span class="hud-lbl">Score</span>
+          <span class="hud-val" id="hud-score">0</span>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-lbl">Lives</span>
+          <span class="hud-val" id="hud-lives">❤️❤️❤️</span>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-lbl">Level</span>
+          <span class="hud-val" id="hud-level">1</span>
+        </div>
+        <div class="hud-pill hud-combo" id="hud-combo-pill">
+          <span class="hud-lbl">Combo</span>
+          <span class="hud-val" id="hud-combo">x1</span>
+        </div>
+      </div>
+
+      <div class="question-bar">
+        <span id="question-text"></span>
+        <div class="timer-track">
+          <div class="timer-fill" id="timer-fill"></div>
+        </div>
+      </div>
+
+      <div class="game-area" id="game-area">
+        <div class="sea-floor"></div>
+      </div>
+    </div>
+
+    <!-- RESULT SCREEN -->
+    <div id="screen-result" class="screen">
+      <div class="result-card">
+        <div class="result-emoji" id="result-emoji">🎉</div>
+        <h2 id="result-title">Game Over!</h2>
+        <p id="result-name" class="result-name"></p>
+
+        <div class="score-hero">
+          <span id="result-score">0</span>
+          <small>points</small>
+        </div>
+        <p class="hs-line" id="result-hs"></p>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <span class="stat-num" id="stat-level">1</span>
+            <span class="stat-lbl">Level</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-num" id="stat-correct">0</span>
+            <span class="stat-lbl">Correct</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-num" id="stat-accuracy">0%</span>
+            <span class="stat-lbl">Accuracy</span>
+          </div>
+        </div>
+
+        <button id="btn-again" class="btn btn-primary">▶ Play Again</button>
+        <button id="btn-result-lb" class="btn btn-ghost">🏆 Leaderboard</button>
+      </div>
+    </div>
+
+    <!-- LEADERBOARD SCREEN -->
+    <div id="screen-leaderboard" class="screen">
+      <div class="lb-card">
+        <h2>🏆 Leaderboard</h2>
+        <div class="lb-tabs">
+          <button class="tab-btn active" data-diff="easy">Easy</button>
+          <button class="tab-btn" data-diff="medium">Medium</button>
+          <button class="tab-btn" data-diff="hard">Hard</button>
+        </div>
+        <div id="lb-list" class="lb-list"></div>
+        <button id="btn-back" class="btn btn-ghost">← Back to Menu</button>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
 </html>
