@@ -4,6 +4,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const bubble  = document.getElementById('bubble-card');
   const typing  = document.getElementById('word-builder-card');
   const puzzle  = document.getElementById('race-card');
+  const stack  = document.getElementById('stack-card');
+  const tree  = document.getElementById('tree-card');
+  const gate  = document.getElementById('gate-card');
 
   if (airplane) {
     airplane.addEventListener('click', () => {
@@ -34,4 +37,23 @@ document.addEventListener('DOMContentLoaded', () => {
       window.location.href = 'coding-typing-race-game/index.html';
     });
   }
+
+  if (stack) {
+    stack.addEventListener('click', () => {
+      window.location.href = 'stack-surge/index.html';
+    });
+  }
+
+  if (tree) {
+    tree.addEventListener('click', () => {
+      window.location.href = 'algo-archer/index.html';
+    });
+  }
+
+  if (gate) {
+    gate.addEventListener('click', () => {
+      window.location.href = 'gate-master/index.html';
+    });
+  }
+
 });
