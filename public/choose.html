@@ -6,7 +6,6 @@
   <title>Choose a Game</title>
 
   <link rel="stylesheet" href="choose.css">
-  <link rel="stylesheet" href="leaderboard.css">
 </head>
 <body>
   <main class="choose-root">
@@ -59,23 +58,52 @@
        <button class="choice-card" id="race-card" aria-label="race game">
         <div class="thumb">
           <!-- using uploaded image from your environment as a catchy thumbnail -->
-          <img src="images/race-game.png" alt="Race Game Thumbnail">
+          <img src="images/race-game.png" alt="Race game Thumbnail">
         </div>
         <div class="meta">
-          <h2>Race game</h2>
-          <p>Complete the race as soon as possible.</p>
+          <h2>Code to run.</h2>
+          <p>Write the correct code to reach the goal.</p>
         </div>
       </button>
+
+      <button class="choice-card" id="stack-card" aria-label="Stack Surge">
+        <div class="thumb icon-only">
+          <!-- simple icon -->
+          <img src="images/Stack.jpeg" alt="stack">
+        </div>
+        <div class="meta">
+          <h2>Stack Surge</h2>
+          <p>Push and Pop the elements to get correct output sequence.</p>
+        </div>
+      </button>
+
+      <button class="choice-card" id="tree-card" aria-label="tree">
+        <div class="thumb icon-only">
+          <!-- simple icon -->
+          <img src="images/archer.jpeg" alt="tree">
+        </div>
+        <div class="meta">
+          <h2>Algo-Archer</h2>
+          <p>Hit the correct fruit to win.</p>
+        </div>
+      </button>
+
+      <button class="choice-card" id="gate-card" aria-label="logic-gates">
+        <div class="thumb icon-only">
+          <!-- simple icon -->
+          <img src="images/gates.jpeg" alt="logic-gates">
+        </div>
+        <div class="meta">
+          <h2>Gate-master</h2>
+          <p>Choose the correct logic gate to complete the circuit.</p>
+        </div>
+      </button>
+
     </div>
 
-    <div class="hint">Click a card to open that game. <a class="leaderboard-link" href="leaderboard.html">View all leaderboards</a></div>
-    <div id="leaderboard"></div>
+    <div class="hint">Click a card to open that game.</div>
   </main>
 
   <script src="choose.js"></script>
-  <script src="leaderboard.js"></script>
-  <script>
-    createLeaderboard("leaderboard", "airplane-game");
-  </script>
 </body>
 </html>

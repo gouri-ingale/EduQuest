@@ -1,389 +1,568 @@
-const canvas = document.getElementById('gameCanvas');
-const ctx = canvas.getContext('2d');
+// ─────────────────────────────────────────
+//  GAME STATE
+// ─────────────────────────────────────────
+const G = {
+  screen: 'welcome',
+  playerName: 'Player',
+  difficulty: 'easy',
+  score: 0,
+  lives: 3,
+  level: 1,
+  correctTotal: 0,
+  attemptsTotal: 0,
+  correctThisLevel: 0,
+  combo: 0,
+  currentQ: null,
+  bubbles: [],
+  nextId: 0,
+  raf: 0,
+  lastTs: 0,
+  paused: false,
+  qStartTime: 0,
+  timerSec: 30,
+  timerLeft: 30,
+  hintShown: false,
+  spawning: false,
+};
 
-function fitCanvas() {
-  const dpr = window.devicePixelRatio || 1;
-  // Physical pixel size
-  canvas.width  = Math.floor(window.innerWidth * dpr);
-  canvas.height = Math.floor(window.innerHeight * dpr);
-  // CSS size
-  canvas.style.width = window.innerWidth + 'px';
-  canvas.style.height = window.innerHeight + 'px';
-  // Scale drawing operations to physical pixels
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+const CORRECT_PER_LEVEL = 5;
+const BUBBLE_COUNT = 5;
+
+// ─────────────────────────────────────────
+//  AUDIO  (Web Audio API — no MP3 files)
+// ─────────────────────────────────────────
+let actx = null;
+
+function getACtx() {
+  if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+  if (actx.state === 'suspended') actx.resume();
+  return actx;
 }
-window.addEventListener('resize', fitCanvas);
-fitCanvas();
 
-// Helper to get logical (CSS) canvas size used for layout/hit testing
-function getLogicalSize() {
-  // rect.width/height are CSS pixels
-  const rect = canvas.getBoundingClientRect();
-  return { width: rect.width, height: rect.height };
+function tone(freq, type, dur, vol = 0.25) {
+  try {
+    const ctx = getACtx();
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.connect(g); g.connect(ctx.destination);
+    osc.frequency.value = freq; osc.type = type;
+    g.gain.setValueAtTime(vol, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    osc.start(); osc.stop(ctx.currentTime + dur);
+  } catch (_) {}
 }
 
-// Game state
-const QUESTIONS = [
-  {
-    q: "Which keyword is used to create a class in Java?",
-    options: ["make", "class", "new", "object"],
-    correct: 1
-  },
-  {
-    q: "Which data type is used to store whole numbers in Java?",
-    options: ["int", "float", "char", "String"],
-    correct: 0
-  },
-  {
-    q: "Which method is the entry point of a Java program?",
-    options: [
-      "main()",
-      "start()",
-      "run()",
-      "execute()"
-    ],
-    correct: 0
-  },
-  {
-    q: "Which symbol is used for single-line comments in Java?",
-    options: ["#", "//", "/* */", ""],
-    correct: 1
-  },
-  {
-    q: "Which keyword is used to create an object in Java?",
-    options: ["create", "build", "new", "init"],
-    correct: 2
+const sfx = {
+  pop:      () => { tone(880,'sine',0.12,0.3); setTimeout(()=>tone(1100,'sine',0.08,0.2),55); },
+  wrong:    () => { tone(220,'sawtooth',0.25,0.3); },
+  escape:   () => { tone(320,'triangle',0.2,0.28); },
+  levelup:  () => { [523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,'sine',0.18,0.28),i*90)); },
+  gameover: () => { [440,370,310,260].forEach((f,i)=>setTimeout(()=>tone(f,'triangle',0.25,0.3),i*130)); },
+  tick:     () => { tone(600,'sine',0.05,0.12); },
+};
+
+// ─────────────────────────────────────────
+//  SCREEN MANAGEMENT
+// ─────────────────────────────────────────
+function showScreen(s) {
+  document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+  document.getElementById(`screen-${s}`).classList.add('active');
+  G.screen = s;
+}
+
+// ─────────────────────────────────────────
+//  QUESTION GENERATION
+// ─────────────────────────────────────────
+function genQuestion() {
+  const d = G.difficulty;
+  let num1, num2, op, answer;
+  const rand = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+
+  if (d === 'easy') {
+    op = Math.random() < 0.5 ? '+' : '−';
+    num1 = rand(1, 10); num2 = rand(1, 10);
+    if (op === '−' && num2 > num1) [num1, num2] = [num2, num1];
+    answer = op === '+' ? num1 + num2 : num1 - num2;
+
+  } else if (d === 'medium') {
+    const ops = ['+', '−', '×'];
+    op = ops[rand(0, Math.min(2, G.level))];
+    if (op === '×') {
+      num1 = rand(2, 9); num2 = rand(2, 9); answer = num1 * num2;
+    } else {
+      num1 = rand(5, 30); num2 = rand(1, 20);
+      if (op === '−' && num2 > num1) [num1, num2] = [num2, num1];
+      answer = op === '+' ? num1 + num2 : num1 - num2;
+    }
+
+  } else {
+    const ops = ['+', '−', '×', '÷'];
+    op = ops[rand(0, 3)];
+    if (op === '÷') {
+      num2 = rand(2, 9); answer = rand(2, 12); num1 = num2 * answer;
+    } else if (op === '×') {
+      num1 = rand(3, 12); num2 = rand(3, 12); answer = num1 * num2;
+    } else {
+      num1 = rand(10, 60); num2 = rand(5, 50);
+      if (op === '−' && num2 > num1) [num1, num2] = [num2, num1];
+      answer = op === '+' ? num1 + num2 : num1 - num2;
+    }
   }
+  return { text: `${num1} ${op} ${num2} = ?`, answer };
+}
+
+// ─────────────────────────────────────────
+//  WRONG ANSWERS  (plausible distractors)
+// ─────────────────────────────────────────
+function genWrongs(correct, count) {
+  const set = new Set();
+  const spread = Math.max(4, Math.round(Math.abs(correct) * 0.25) + 3);
+  let tries = 0;
+  while (set.size < count && tries < 200) {
+    tries++;
+    const d = Math.floor(Math.random() * spread * 2) - spread;
+    const c = correct + (d === 0 ? 1 : d);
+    if (c !== correct && c >= 0) set.add(c);
+  }
+  return [...set];
+}
+
+// ─────────────────────────────────────────
+//  BUBBLE COLOURS
+// ─────────────────────────────────────────
+const PALETTES = [
+  ['#4fc3f7','#0277bd'],
+  ['#81c784','#2e7d32'],
+  ['#ce93d8','#6a1b9a'],
+  ['#ffb74d','#e65100'],
+  ['#f48fb1','#ad1457'],
+  ['#80cbc4','#00695c'],
+  ['#a5d6a7','#1b5e20'],
+  ['#90caf9','#1565c0'],
 ];
 
-let currentIndex = 0;
-let score = 0;
-let options = [];
-let isRunning = false;
-let startTime = 0;
-const TIME_LIMIT = 6000; // ms
+// ─────────────────────────────────────────
+//  SPAWN BUBBLES
+// ─────────────────────────────────────────
+function spawnBubbles() {
+  if (!G.currentQ) return;
+  G.spawning = true;
+  G.hintShown = false;
 
-// UI elements
-const startBtn = document.getElementById('startBtn');
-const startScreen = document.getElementById('startScreen');
-const gameContainer = document.getElementById('gameContainer');
-const endScreen = document.getElementById('endScreen');
-const playAgainBtn = document.getElementById('playAgain');
-const goBackBtn = document.getElementById('goBack');
-const questionBox = document.getElementById('questionBox');
-const questionTracker = document.getElementById('questionTracker');
-const scoreBox = document.getElementById('scoreBox');
-const finalScore = document.getElementById('finalScore');
+  const gameArea = document.getElementById('game-area');
+  G.bubbles.forEach(b => b.el.remove());
+  G.bubbles = [];
 
-function spawnOptions() {
-  options = [];
-  const q = QUESTIONS[currentIndex];
-  const count = q.options.length;
-  const radius = 40;
-
-
-  const { width: logicalW, height: logicalH } = getLogicalSize();
-
-  const spacing = radius * 4;
-  const totalWidth = count * radius * 2 + (count - 1) * (spacing - radius * 2);
-  const startX = (logicalW - totalWidth) / 2 + radius;
-
-  const distance = logicalH - 100 + radius * 2;
-  const vyPerMs = distance / TIME_LIMIT;
-
-  for (let i = 0; i < count; i++) {
-    options.push({
-      text: q.options[i],
-      idx: i,
-
-      x: startX + i * spacing,
-      y: -radius * 2 - Math.random() * 50,
-      r: radius,
-      vyMs: vyPerMs
-    });
-  }
-  updateUI();
-  startTime = performance.now();
-  isRunning = true;
-}
-
-
-function updateUI(){
-  questionBox.textContent = QUESTIONS[currentIndex].q;
-  questionTracker.textContent = `Question: ${currentIndex+1} / ${QUESTIONS.length}`;
-  scoreBox.textContent = `Score: ${score}`;
-}
-
-startBtn.addEventListener('click', ()=> {
-  startScreen.classList.add('hidden');
-  gameContainer.classList.remove('hidden');
-  fitCanvas();
-  currentIndex = 0;
-  score = 0;
-  spawnOptions();
-  updateUI();
-  // reset lastTime to avoid a huge delta on the first frame
-  lastTime = performance.now();
-  requestAnimationFrame(loop);
-});
-
-// Pointer / click handling (pointerdown covers mouse + touch + pen)
-function getEventPos(evt) {
-  // Accept PointerEvent or MouseEvent
-  const rect = canvas.getBoundingClientRect();
-  const scaleX = canvas.width / rect.width;   // physical / CSS
-  const scaleY = canvas.height / rect.height;
-
-  let clientX, clientY;
-  if (evt.touches && evt.touches.length) {
-    clientX = evt.touches[0].clientX;
-    clientY = evt.touches[0].clientY;
-  } else {
-    clientX = evt.clientX;
-    clientY = evt.clientY;
+  const wrongs = genWrongs(G.currentQ.answer, BUBBLE_COUNT - 1);
+  const vals = [G.currentQ.answer, ...wrongs];
+  for (let i = vals.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [vals[i], vals[j]] = [vals[j], vals[i]];
   }
 
-  // Convert to canvas *logical* CSS coordinates by mapping to rect then dividing by DPR
-  // But since our option positions are stored in CSS (logical) pixels, map to CSS pixels:
-  const cssX = clientX - rect.left;
-  const cssY = clientY - rect.top;
+  const areaW = gameArea.clientWidth;
+  const areaH = gameArea.clientHeight;
+  const baseSpeed = 38 + G.level * 9 +
+    (G.difficulty === 'hard' ? 12 : G.difficulty === 'medium' ? 5 : 0);
 
-  return { x: cssX, y: cssY };
+  vals.forEach((val, idx) => {
+    setTimeout(() => {
+      if (G.screen !== 'game') return;
+      const size = 68 + Math.floor(Math.random() * 24);
+      const [c1, c2] = PALETTES[Math.floor(Math.random() * PALETTES.length)];
+      const el = document.createElement('div');
+      el.className = 'bubble';
+      el.style.cssText = `
+        width:${size}px; height:${size}px;
+        background: radial-gradient(circle at 35% 30%, ${c1}, ${c2});
+        font-size:${Math.max(15, Math.round(size * 0.31))}px;
+      `;
+      el.textContent = String(val);
+
+      const margin = size + 10;
+      const x = Math.max(10, Math.min(areaW - margin, Math.random() * (areaW - margin)));
+      const y = areaH + size + Math.random() * 60;
+
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      gameArea.appendChild(el);
+
+      const speed = baseSpeed + Math.random() * 18;
+      const isCorrect = val === G.currentQ.answer;
+      const bub = { id: G.nextId++, value: val, x, y, size, speed, el, popped: false, correct: isCorrect };
+      el.addEventListener('click', () => onBubbleClick(bub));
+      G.bubbles.push(bub);
+
+      if (idx === vals.length - 1) G.spawning = false;
+    }, idx * 280);
+  });
+
+  G.qStartTime = Date.now();
+  G.timerLeft = G.timerSec;
 }
 
-function tryHandlePointer(evt) {
-  if (!isRunning || options.length === 0) return;
-  const pos = getEventPos(evt);
+// ─────────────────────────────────────────
+//  BUBBLE CLICK
+// ─────────────────────────────────────────
+function onBubbleClick(b) {
+  if (b.popped || G.paused || G.screen !== 'game') return;
+  G.attemptsTotal++;
 
-  // iterate backwards to prefer top-most option (if they overlap visually)
-  for (let i = options.length - 1; i >= 0; i--) {
-    const opt = options[i];
-    const dx = pos.x - opt.x;
-    const dy = pos.y - opt.y;
-    const distance = Math.sqrt(dx * dx + dy * dy);
-    if (distance <= opt.r) {
-      // Prevent multiple events from the same touch/click
-      evt.preventDefault && evt.preventDefault();
-      handleAnswer(opt.idx);
-      return;
+  if (b.correct) {
+    G.correctTotal++;
+    G.correctThisLevel++;
+    G.combo++;
+
+    const elapsed = (Date.now() - G.qStartTime) / 1000;
+    const speedBonus = Math.max(0, Math.round(60 - elapsed * 8));
+    const comboMult = Math.min(G.combo, 5);
+    const pts = Math.round((100 + speedBonus) * G.level * (1 + (comboMult - 1) * 0.2));
+    G.score += pts;
+
+    showPtsPopup(b, pts);
+    sfx.pop();
+    popBubble(b);
+
+    G.bubbles.forEach(o => { if (!o.popped) { o.popped = true; fadeOutBubble(o); } });
+    updateHUD();
+
+    if (G.correctThisLevel >= CORRECT_PER_LEVEL) {
+      G.level++;
+      G.correctThisLevel = 0;
+      G.timerSec = Math.max(12, G.timerSec - 2);
+      sfx.levelup();
+      showLevelBanner();
     }
-  }
-}
+    setTimeout(nextQuestion, 750);
 
-// pointerdown is preferred (works for touch and mouse)
-canvas.addEventListener('pointerdown', tryHandlePointer);
-// fallback for older browsers or click-only
-canvas.addEventListener('click', tryHandlePointer);
-
-// Process the answer
-function handleAnswer(clickedIndex) {
-  if (!isRunning) return;
-  // Halt game state immediately to prevent click bleed and timeout race
-  isRunning = false;
-
-  if (clickedIndex === QUESTIONS[currentIndex].correct) {
-    score += 10;
-    questionBox.textContent = "CORRECT! +10 Points";
   } else {
-    questionBox.textContent = "INCORRECT! Answer was: " + QUESTIONS[currentIndex].options[QUESTIONS[currentIndex].correct];
-  }
-  updateUI();
-
-  // Clear options immediately for visual feedback
-  options = [];
-  // Advance to next question after a brief pause
-  setTimeout(nextQuestion, 500);
-}
-
-// Check for timeout
-function checkTimeLimit(currentTime) {
-  if (isRunning && currentTime - startTime >= TIME_LIMIT) {
-    isRunning = false;
-    questionBox.textContent = "Time's up!";
-    options = [];
-    setTimeout(nextQuestion, 500);
+    G.combo = 0;
+    sfx.wrong();
+    b.el.classList.add('wrong-hit');
+    setTimeout(() => b.el.classList.remove('wrong-hit'), 500);
+    loseLife();
+    updateHUD();
   }
 }
 
-// next question / end
-function nextQuestion(){
-  currentIndex++;
-  if (currentIndex >= QUESTIONS.length) {
-    const percentage = Math.round((score / (QUESTIONS.length * 10)) * 100);
-    fetch("/api/save-play", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        username: localStorage.getItem("username"),
-        gameName: "bubble-game",
-        score,
-        percentage
-      })
-    }).then(() => {
-      const leaderboard = document.getElementById("leaderboard");
-      if (leaderboard && leaderboard.reloadLeaderboard) leaderboard.reloadLeaderboard();
-    });
+function popBubble(b) {
+  b.popped = true;
+  b.el.classList.add('popping');
+  setTimeout(() => b.el.remove(), 400);
+}
 
-    endGame();
+function fadeOutBubble(b) {
+  b.el.style.transition = 'opacity 0.35s ease';
+  b.el.style.opacity = '0';
+  setTimeout(() => b.el.remove(), 380);
+}
+
+function showPtsPopup(b, pts) {
+  const el = document.createElement('div');
+  el.className = 'pts-pop';
+  el.textContent = `+${pts}`;
+  el.style.left = `${b.x + b.size / 2 - 20}px`;
+  el.style.top = `${b.y + b.size / 2 - 20}px`;
+  document.getElementById('game-area').appendChild(el);
+  setTimeout(() => el.remove(), 950);
+}
+
+// ─────────────────────────────────────────
+//  LIVES
+// ─────────────────────────────────────────
+function loseLife() {
+  G.lives--;
+  const gs = document.getElementById('screen-game');
+  gs.classList.add('shake-anim');
+  setTimeout(() => gs.classList.remove('shake-anim'), 560);
+  if (G.lives <= 0) endGame();
+}
+
+// ─────────────────────────────────────────
+//  NEXT QUESTION
+// ─────────────────────────────────────────
+function nextQuestion() {
+  if (G.screen !== 'game') return;
+  G.currentQ = genQuestion();
+  document.getElementById('question-text').textContent = G.currentQ.text;
+  resetTimerBar();
+  spawnBubbles();
+}
+
+// ─────────────────────────────────────────
+//  TIMER BAR
+// ─────────────────────────────────────────
+function resetTimerBar() {
+  G.timerLeft = G.timerSec;
+  const fill = document.getElementById('timer-fill');
+  fill.style.width = '100%';
+  fill.classList.remove('warning');
+}
+
+function updateTimerBar(delta) {
+  G.timerLeft = Math.max(0, G.timerLeft - delta);
+  const pct = G.timerLeft / G.timerSec;
+  const fill = document.getElementById('timer-fill');
+  fill.style.width = `${pct * 100}%`;
+  if (pct < 0.3) fill.classList.add('warning');
+  else fill.classList.remove('warning');
+
+  if (G.timerLeft <= 5 && Math.round(G.timerLeft) !== Math.round(G.timerLeft + delta)) sfx.tick();
+
+  if (G.timerLeft <= 0) {
+    sfx.escape();
+    G.bubbles.forEach(b => { if (!b.popped) { b.popped = true; fadeOutBubble(b); } });
+    G.combo = 0;
+    loseLife();
+    updateHUD();
+    if (G.lives > 0) setTimeout(nextQuestion, 700);
+  }
+}
+
+// ─────────────────────────────────────────
+//  GAME LOOP
+// ─────────────────────────────────────────
+function gameLoop(ts) {
+  if (G.screen !== 'game') return;
+
+  const delta = Math.min((ts - G.lastTs) / 1000, 0.1);
+  G.lastTs = ts;
+
+  if (!G.paused) {
+    updateTimerBar(delta);
+    let correctEscaped = false;
+
+    for (const b of G.bubbles) {
+      if (b.popped) continue;
+      b.y -= b.speed * delta;
+      b.el.style.top = `${b.y}px`;
+
+      if (b.correct && !G.hintShown && G.timerLeft < G.timerSec * 0.4) {
+        G.hintShown = true;
+        b.el.classList.add('hint-glow');
+      }
+      if (b.y < -(b.size + 5)) {
+        b.popped = true;
+        b.el.remove();
+        if (b.correct) correctEscaped = true;
+      }
+    }
+
+    if (correctEscaped && G.screen === 'game') {
+      sfx.escape();
+      G.combo = 0;
+      G.bubbles.forEach(o => { if (!o.popped) { o.popped = true; fadeOutBubble(o); } });
+      loseLife();
+      updateHUD();
+      if (G.lives > 0) setTimeout(nextQuestion, 700);
+    }
+
+    G.bubbles = G.bubbles.filter(b => !b.popped);
+  }
+
+  G.raf = requestAnimationFrame(gameLoop);
+}
+
+// ─────────────────────────────────────────
+//  LEVEL BANNER
+// ─────────────────────────────────────────
+function showLevelBanner() {
+  const el = document.createElement('div');
+  el.className = 'level-banner';
+  el.textContent = `🌟 Level ${G.level}!`;
+  document.getElementById('game-area').appendChild(el);
+  setTimeout(() => el.remove(), 1700);
+}
+
+// ─────────────────────────────────────────
+//  HUD UPDATE
+// ─────────────────────────────────────────
+function updateHUD() {
+  document.getElementById('hud-score').textContent = String(G.score);
+  document.getElementById('hud-level').textContent = String(G.level);
+  document.getElementById('hud-lives').textContent =
+    '❤️'.repeat(Math.max(0, G.lives)) + '🖤'.repeat(Math.max(0, 3 - G.lives));
+
+  const comboPill = document.getElementById('hud-combo-pill');
+  if (G.combo >= 2) {
+    comboPill.classList.add('visible');
+    document.getElementById('hud-combo').textContent = `x${G.combo}`;
+  } else {
+    comboPill.classList.remove('visible');
+  }
+}
+
+// ─────────────────────────────────────────
+//  START GAME
+// ─────────────────────────────────────────
+function startGame() {
+  Object.assign(G, {
+    score: 0, lives: 3, level: 1, correctTotal: 0, attemptsTotal: 0,
+    correctThisLevel: 0, combo: 0, bubbles: [], nextId: 0, paused: false,
+    timerSec: 30, timerLeft: 30,
+  });
+  cancelAnimationFrame(G.raf);
+  document.getElementById('game-area').innerHTML = '<div class="sea-floor"></div>';
+  updateHUD();
+  showScreen('game');
+
+  G.currentQ = genQuestion();
+  document.getElementById('question-text').textContent = G.currentQ.text;
+  resetTimerBar();
+  G.lastTs = performance.now();
+  G.raf = requestAnimationFrame(gameLoop);
+  spawnBubbles();
+}
+
+// ─────────────────────────────────────────
+//  END GAME
+// ─────────────────────────────────────────
+function endGame() {
+  cancelAnimationFrame(G.raf);
+  sfx.gameover();
+  G.bubbles.forEach(b => b.el.remove());
+  G.bubbles = [];
+
+  saveScore();
+
+  const accuracy = G.attemptsTotal > 0
+    ? Math.round((G.correctTotal / G.attemptsTotal) * 100) : 0;
+
+  document.getElementById('result-name').textContent = `Well played, ${G.playerName}!`;
+  document.getElementById('result-score').textContent = String(G.score);
+  document.getElementById('stat-level').textContent = String(G.level);
+  document.getElementById('stat-correct').textContent = String(G.correctTotal);
+  document.getElementById('stat-accuracy').textContent = `${accuracy}%`;
+
+  const hs = getHighScore(G.difficulty);
+  if (G.score >= hs) {
+    document.getElementById('result-hs').textContent = '🏆 New High Score!';
+    document.getElementById('result-emoji').textContent = '🏆';
+    document.getElementById('result-title').textContent = 'Amazing!';
+  } else {
+    document.getElementById('result-hs').textContent = `Best: ${hs} pts`;
+    document.getElementById('result-emoji').textContent = '🎮';
+    document.getElementById('result-title').textContent = 'Game Over!';
+  }
+
+  showScreen('result');
+}
+
+// ─────────────────────────────────────────
+//  LEADERBOARD  (localStorage)
+// ─────────────────────────────────────────
+function loadBoard(d) {
+  try { return JSON.parse(localStorage.getItem(`bpm_lb_${d}`) || '[]'); } catch { return []; }
+}
+
+function saveScore() {
+  const board = loadBoard(G.difficulty);
+  board.push({ name: G.playerName, score: G.score, level: G.level, date: new Date().toLocaleDateString() });
+  board.sort((a, b) => b.score - a.score);
+  board.splice(10);
+  localStorage.setItem(`bpm_lb_${G.difficulty}`, JSON.stringify(board));
+}
+
+function getHighScore(d) {
+  const b = loadBoard(d);
+  return b.length ? b[0].score : 0;
+}
+
+function renderBoard(d) {
+  const board = loadBoard(d);
+  const list = document.getElementById('lb-list');
+  if (!board.length) {
+    list.innerHTML = '<p class="lb-empty">No scores yet — be the first!</p>';
     return;
   }
-  spawnOptions();
-  // reset lastTime so animation delta is correct
-  lastTime = performance.now();
-  requestAnimationFrame(loop);
+  list.innerHTML = board.map((e, i) => `
+    <div class="lb-entry ${i===0?'gold':i===1?'silver':i===2?'bronze':''}">
+      <span class="lb-rank">${i===0?'🥇':i===1?'🥈':i===2?'🥉':`#${i+1}`}</span>
+      <span class="lb-name">${e.name}</span>
+      <span class="lb-score">${e.score}</span>
+      <span class="lb-meta">Lvl ${e.level} · ${e.date}</span>
+    </div>
+  `).join('');
 }
 
-// end
-function endGame(){
-  isRunning = false;
-  gameContainer.classList.add('hidden');
-  endScreen.classList.remove('hidden');
-  finalScore.textContent = `Score: ${score} / ${QUESTIONS.length * 10}`;
-}
-
-// restart & go back
-playAgainBtn.addEventListener('click', ()=>{
-  endScreen.classList.add('hidden');
-  gameContainer.classList.remove('hidden');
-  currentIndex = 0; score = 0;
-  spawnOptions();
-  updateUI();
-  lastTime = performance.now();
-  requestAnimationFrame(loop);
-});
-goBackBtn.addEventListener('click', ()=>{
-  location.reload();
-});
-
-// main render loop
-let lastTime = performance.now();
-function loop(currentTime){
-  // Delta time in ms
-  const deltaTime = currentTime - lastTime;
-  lastTime = currentTime;
-
-  // Update positions in CSS logical pixels
-  if (isRunning) {
-    options.forEach(opt => opt.y += opt.vyMs * deltaTime);
-  }
-
-  // Time limit check
-  checkTimeLimit(currentTime);
-
-  // draw
-  render();
-
-  // Only continue if running or we still have options visible (transition)
-  if (isRunning || options.length > 0) {
-    requestAnimationFrame(loop);
-  }
-}
-
-// rendering
-function render(){
-  // clear using physical canvas size but with logical coords it's fine
-  ctx.clearRect(0,0,canvas.width,canvas.height);
-
-  // Use logical width/height for drawing positions
-  const { width: w, height: h } = getLogicalSize();
-
-  // faint scanlines background (draw in logical pixels)
-  ctx.save();
-  ctx.globalAlpha = 0.06;
-  for (let y = 0; y < h; y += 6) ctx.fillRect(0, y, w, 1);
-  ctx.restore();
-
-  // Draw Time Bar at top center
-  if (options.length > 0) {
-    const elapsed = performance.now() - startTime;
-    const progress = Math.min(1, elapsed / TIME_LIMIT);
-    const barWidth = 300;
-    const barHeight = 8;
-    const barX = (w / 2) - (barWidth / 2);
-    const barY = 10;
-
-    const currentWidth = barWidth * (1 - progress);
-
-    // Background (empty) bar
-    roundRect(ctx, barX, barY, barWidth, barHeight, 4, true, false, 'rgba(255, 72, 196, 0.2)');
-
-    // Progress bar (magenta)
-    roundRect(ctx, barX, barY, currentWidth, barHeight, 4, true, false, '#ff48c4');
-  }
-
-  // draw circular options
-  options.forEach(opt => {
-    // Glow
-    ctx.save();
-    ctx.shadowBlur = 10;
-    ctx.shadowColor = '#ff48c4';
-
-    // Body (dark background)
-    ctx.fillStyle = 'rgba(7, 16, 24, 0.8)';
-    ctx.beginPath();
-    ctx.arc(opt.x, opt.y, opt.r, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Neon Border
-    ctx.restore();
-    ctx.strokeStyle = 'rgba(122, 240, 255, 0.9)';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(opt.x, opt.y, opt.r, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // Text
-    ctx.fillStyle = '#eaf9ff';
-    ctx.font = '14px Inter, Arial';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    wrapText(ctx, opt.text, opt.x - opt.r, opt.y, opt.r * 2 - 10, 16);
+function openLeaderboard(activeDiff) {
+  showScreen('leaderboard');
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-diff') === activeDiff);
   });
+  renderBoard(activeDiff);
 }
 
-// helper: rounded rect
-function roundRect(ctx, x, y, w, h, r, fill=true, stroke=false, fillColor='#071018'){
-  if (fill){
-    ctx.fillStyle = fillColor;
+// ─────────────────────────────────────────
+//  BACKGROUND BUBBLES (welcome screen deco)
+// ─────────────────────────────────────────
+function initBgBubbles() {
+  const c = document.getElementById('bg-bubbles');
+  c.innerHTML = '';
+  for (let i = 0; i < 18; i++) {
+    const b = document.createElement('div');
+    b.className = 'bg-bub';
+    const s = 16 + Math.random() * 55;
+    b.style.cssText = `
+      width:${s}px; height:${s}px;
+      left:${Math.random()*100}%;
+      animation-duration:${5+Math.random()*9}s;
+      animation-delay:${Math.random()*6}s;
+      opacity:${0.15+Math.random()*0.25};
+    `;
+    c.appendChild(b);
   }
-  ctx.beginPath();
-  ctx.moveTo(x+r, y);
-  ctx.arcTo(x+w, y, x+w, y+h, r);
-  ctx.arcTo(x+w, y+h, x, y+h, r);
-  ctx.arcTo(x, y+h, x, y, r);
-  ctx.arcTo(x, y, x+w, y, r);
-  ctx.closePath();
-  if (fill) ctx.fill();
-  if (stroke) ctx.stroke();
 }
 
-// text wrapping utility (positions in CSS pixels)
-function wrapText(ctx, text, x, y, maxWidth, lineHeight){
-  const words = text.split(' ');
-  let line = '';
-  let cy = y - lineHeight / 2;
-  ctx.textAlign = 'center';
-  const centerX = x + maxWidth / 2;
+// ─────────────────────────────────────────
+//  EVENTS
+// ─────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  initBgBubbles();
 
-  for (let n = 0; n < words.length; n++){
-    const testLine = line + words[n] + ' ';
-    const metrics = ctx.measureText(testLine);
+  document.addEventListener('pointerdown', () => getACtx());
 
-    if (metrics.width > maxWidth && n > 0){
-      ctx.fillText(line.trim(), centerX, cy);
-      line = words[n] + ' ';
-      cy += lineHeight;
-    } else {
-      line = testLine;
-    }
-  }
-  ctx.fillText(line.trim(), centerX, cy);
-}
+  document.querySelectorAll('.diff-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      G.difficulty = btn.getAttribute('data-diff');
+    });
+  });
 
-// initialize UI text on load
-function initUI(){
-  questionBox.textContent = QUESTIONS[currentIndex].q;
-  questionTracker.textContent = `Question: ${currentIndex+1} / ${QUESTIONS.length}`;
-  scoreBox.textContent = `Score: ${score}`;
-}
-initUI();
+  document.getElementById('btn-start').addEventListener('click', () => {
+    const inp = document.getElementById('player-name');
+    G.playerName = inp.value.trim() || 'Player';
+    startGame();
+  });
+
+  document.getElementById('btn-leaderboard-main').addEventListener('click', () => {
+    openLeaderboard(G.difficulty);
+  });
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderBoard(btn.getAttribute('data-diff'));
+    });
+  });
+
+  document.getElementById('btn-again').addEventListener('click', () => {
+    showScreen('welcome');
+    initBgBubbles();
+  });
+
+  document.getElementById('btn-result-lb').addEventListener('click', () => {
+    openLeaderboard(G.difficulty);
+  });
+
+  document.getElementById('btn-back').addEventListener('click', () => {
+    showScreen('welcome');
+    initBgBubbles();
+  });
+
+  document.getElementById('player-name').addEventListener('keydown', e => {
+    if (e.key === 'Enter') document.getElementById('btn-start').click();
+  });
+});

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+    <title>Stack Surge</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+
+    <!-- SYNTHWAVE BG (always visible) -->
+    <div class="sw-bg">
+      <div class="stars" id="stars"></div>
+      <div class="retro-sun"></div>
+      <div class="grid-floor"></div>
+      <div class="horizon-glow"></div>
+    </div>
+
+    <!-- WELCOME SCREEN -->
+    <div id="screen-welcome" class="screen active">
+      <div class="welcome-card">
+        <div class="game-logo">
+          <div class="logo-line-1">STACK</div>
+          <div class="logo-line-2">SURGE</div>
+          <div class="logo-tagline">— PUSH · POP · DOMINATE —</div>
+        </div>
+
+        <p class="subtitle">Load items onto the stack and pop them in the right order to match the TARGET sequence. Master LIFO. Survive the surge.</p>
+
+        <div class="field-group">
+          <label for="player-name">PLAYER NAME</label>
+          <input id="player-name" type="text" placeholder="ENTER NAME…" maxlength="20" autocomplete="off" />
+        </div>
+
+        <div class="field-group">
+          <label>DIFFICULTY</label>
+          <div class="diff-row">
+            <button class="diff-btn active" data-diff="easy">EASY</button>
+            <button class="diff-btn" data-diff="medium">MEDIUM</button>
+            <button class="diff-btn" data-diff="hard">HARD</button>
+          </div>
+        </div>
+
+        <div class="how-to">
+          <div class="how-row"><span class="how-key how-push">▲ PUSH</span><span>loads next item onto the stack</span></div>
+          <div class="how-row"><span class="how-key how-pop">▼ POP</span><span>removes top → sends to output</span></div>
+          <div class="how-row"><span class="how-key how-goal">★ GOAL</span><span>match the TARGET sequence exactly</span></div>
+        </div>
+
+        <button id="btn-start" class="btn btn-primary">▶ START GAME</button>
+        <button id="btn-leaderboard-main" class="btn btn-ghost">◈ LEADERBOARD</button>
+      </div>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div id="screen-game" class="screen">
+      <div class="game-hud">
+        <div class="hud-pill">
+          <span class="hud-lbl">SCORE</span>
+          <span class="hud-val" id="hud-score">0</span>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-lbl">LIVES</span>
+          <span class="hud-val" id="hud-lives">♥♥♥</span>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-lbl">PUZZLE</span>
+          <span class="hud-val" id="hud-level">1</span>
+        </div>
+        <div class="hud-pill hud-combo" id="hud-combo-pill">
+          <span class="hud-lbl">COMBO</span>
+          <span class="hud-val" id="hud-combo">x1</span>
+        </div>
+      </div>
+
+      <div class="target-bar">
+        <span class="bar-label">TARGET</span>
+        <div id="target-row" class="token-row"></div>
+      </div>
+
+      <div class="output-bar">
+        <span class="bar-label">OUTPUT</span>
+        <div id="output-row" class="token-row"></div>
+        <span id="out-status" class="out-status"></span>
+      </div>
+
+      <div class="factory-area">
+        <div class="input-section">
+          <div class="section-title">INPUT QUEUE</div>
+          <div class="conveyor">
+            <div id="input-queue" class="input-queue"></div>
+          </div>
+        </div>
+
+        <div class="stack-section">
+          <div class="section-title">STACK</div>
+          <div class="stack-container">
+            <div id="stack-items" class="stack-items"></div>
+            <div class="stack-base">
+              <span class="stack-base-text">▬ BOTTOM ▬</span>
+            </div>
+          </div>
+          <div class="stack-info">
+            <span id="stack-size-label">size: 0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="control-bar">
+        <button id="btn-push" class="action-btn push-btn">
+          <span class="btn-icon">▲</span>
+          <span class="btn-label">PUSH</span>
+        </button>
+        <div class="timer-wrap">
+          <div class="timer-track">
+            <div class="timer-fill" id="timer-fill"></div>
+          </div>
+          <span class="timer-hint" id="timer-hint"></span>
+        </div>
+        <button id="btn-pop" class="action-btn pop-btn">
+          <span class="btn-icon">▼</span>
+          <span class="btn-label">POP</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- RESULT SCREEN -->
+    <div id="screen-result" class="screen">
+      <div class="result-card">
+        <div class="result-emoji" id="result-emoji">✦</div>
+        <h2 id="result-title">GAME OVER</h2>
+        <p id="result-name" class="result-name"></p>
+        <div class="score-hero">
+          <span id="result-score">0</span>
+          <small>PTS</small>
+        </div>
+        <p class="hs-line" id="result-hs"></p>
+        <div class="stats-row">
+          <div class="stat-box">
+            <span class="stat-num" id="stat-puzzles">0</span>
+            <span class="stat-lbl">PUZZLES</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-num" id="stat-ops">0</span>
+            <span class="stat-lbl">OPS</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-num" id="stat-maxcombo">0</span>
+            <span class="stat-lbl">MAX COMBO</span>
+          </div>
+        </div>
+        <button id="btn-again" class="btn btn-primary">▶ PLAY AGAIN</button>
+        <button id="btn-result-lb" class="btn btn-ghost">◈ LEADERBOARD</button>
+      </div>
+    </div>
+
+    <!-- LEADERBOARD SCREEN -->
+    <div id="screen-leaderboard" class="screen">
+      <div class="lb-card">
+        <h2 class="lb-title">◈ LEADERBOARD</h2>
+        <div class="lb-tabs">
+          <button class="tab-btn active" data-diff="easy">EASY</button>
+          <button class="tab-btn" data-diff="medium">MEDIUM</button>
+          <button class="tab-btn" data-diff="hard">HARD</button>
+        </div>
+        <div id="lb-list" class="lb-list"></div>
+        <button id="btn-back" class="btn btn-ghost">← BACK</button>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
