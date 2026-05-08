@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1"/>
+  <title>Gate Master</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Fira+Code:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- WELCOME -->
+<div id="screen-welcome" class="screen active">
+  <div class="welcome-card">
+    <div class="chip-icon">🔌</div>
+    <h1 class="title">GATE<span>MASTER</span></h1>
+    <p class="subtitle">Study the truth table. Identify the missing gate in the circuit. Drag and drop to complete it!</p>
+    <div class="field-group">
+      <label for="pname">Engineer Name</label>
+      <input id="pname" type="text" placeholder="Enter your name…" maxlength="20" autocomplete="off"/>
+    </div>
+    <div class="level-info">
+      <div class="li-row"><span class="li-lvl">LEVEL 1</span><span class="li-desc">Basic gate identification — single gates, truth tables</span></div>
+      <div class="li-row"><span class="li-lvl lv2">LEVEL 2</span><span class="li-desc">Mixed circuits — chains, inversions, De Morgan</span></div>
+    </div>
+    <div class="howto">
+      <div class="how-row"><span class="htag c">READ</span>Study the truth table on the right</div>
+      <div class="how-row"><span class="htag g">DRAG</span>Pick the correct gate from the tray below</div>
+      <div class="how-row"><span class="htag a">DROP</span>Drop it into the glowing <strong>?</strong> slot in the circuit</div>
+    </div>
+    <button id="btn-start" class="btn primary">⚡ Start Circuit</button>
+    <button id="btn-lb-main" class="btn ghost">🏆 Leaderboard</button>
+  </div>
+</div>
+
+<!-- GAME -->
+<div id="screen-game" class="screen">
+  <div id="hud">
+    <div class="hpill"><span class="hl">Score</span><span class="hv" id="h-score">0</span></div>
+    <div class="hpill"><span class="hl">Lives</span><span class="hv" id="h-lives">❤️❤️❤️</span></div>
+    <div class="hpill"><span class="hl">Level</span><span class="hv" id="h-level">1</span></div>
+    <div class="hpill combo-pill" id="h-combo-pill"><span class="hl">Combo</span><span class="hv" id="h-combo">×1</span></div>
+  </div>
+
+  <div id="qbar">
+    <span class="qtopic" id="qtopic">LOGIC</span>
+    <span id="qtext">What gate completes this circuit?</span>
+    <div class="ttrack"><div class="tfill" id="tfill"></div></div>
+  </div>
+
+  <div id="main-area">
+    <!-- LEFT: Circuit -->
+    <div id="circuit-panel">
+      <div class="panel-label">CIRCUIT</div>
+      <div id="circuit-wrap">
+        <svg id="circuit-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 200" preserveAspectRatio="xMidYMid meet"></svg>
+        <div id="drop-zone" class="drop-zone">
+          <span class="dz-q">?</span>
+          <span class="dz-hint">Drop here</span>
+        </div>
+      </div>
+      <div id="circuit-feedback" class="circ-fb"></div>
+    </div>
+
+    <!-- RIGHT: Truth Table -->
+    <div id="table-panel">
+      <div class="panel-label">TRUTH TABLE</div>
+      <div id="tt-wrap">
+        <table id="truth-table"></table>
+      </div>
+      <div class="tt-note" id="tt-note"></div>
+    </div>
+  </div>
+
+  <!-- Gate Tray -->
+  <div id="gate-tray">
+    <div class="tray-label">⬆ Drag the correct gate into the circuit ⬆</div>
+    <div id="gate-options"></div>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="screen-result" class="screen">
+  <div class="result-card">
+    <div class="r-icon" id="r-icon">⚡</div>
+    <h2 id="r-title">Simulation Complete!</h2>
+    <p id="r-name" class="r-name"></p>
+    <div class="score-big"><span id="r-score">0</span><small>pts</small></div>
+    <p class="hs-line" id="r-hs"></p>
+    <div class="stats-row">
+      <div class="sbox"><span class="sn" id="s-lvl">1</span><span class="sl">Level</span></div>
+      <div class="sbox"><span class="sn" id="s-hits">0</span><span class="sl">Correct</span></div>
+      <div class="sbox"><span class="sn" id="s-acc">0%</span><span class="sl">Accuracy</span></div>
+    </div>
+    <button id="btn-again" class="btn primary">⚡ Run Again</button>
+    <button id="btn-lb-result" class="btn ghost">🏆 Leaderboard</button>
+  </div>
+</div>
+
+<!-- LEADERBOARD -->
+<div id="screen-leaderboard" class="screen">
+  <div class="lb-card">
+    <h2 class="lb-title">🏆 Top Engineers</h2>
+    <div id="lb-list" class="lb-list"></div>
+    <button id="btn-back" class="btn ghost">← Back</button>
+  </div>
+</div>
+
+<div id="flash-overlay"></div>
+<script src="script.js"></script>
+</body>
+</html>
