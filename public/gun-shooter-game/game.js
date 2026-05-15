@@ -77,6 +77,7 @@ const gameContainer = document.getElementById('gameContainer');
 const endScreen = document.getElementById('endScreen');
 const playAgainBtn = document.getElementById('playAgain');
 const goBackBtn = document.getElementById('goBack');
+const chooseGameBtn = document.getElementById('chooseGame');
 const questionBox = document.getElementById('questionBox');
 const questionTracker = document.getElementById('questionTracker');
 const scoreBox = document.getElementById('scoreBox');
@@ -221,6 +222,9 @@ playAgainBtn.addEventListener('click', ()=>{
 });
 goBackBtn.addEventListener('click', ()=>{
   location.reload();
+});
+chooseGameBtn.addEventListener('click', ()=>{
+  window.location.href = '../choose.html';
 });
 
 // main render loop

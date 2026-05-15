@@ -62,6 +62,7 @@ const questionCount = document.getElementById('question-count');
 const questionText = document.getElementById('question-text');
 const questionNumber = document.getElementById('question-number');
 const restartEndBtn = document.getElementById('restart-end-btn');
+const chooseGameBtn = document.getElementById('choose-game-btn');
 const resultScreen = document.getElementById('result-screen');
 const finalScore = document.getElementById('final-score');
 const resultMessage = document.getElementById('result-message');
@@ -79,6 +80,9 @@ function init() {
     // Event listeners
     startBtn.addEventListener('click', startGame);
     restartEndBtn.addEventListener('click', restartGame);
+    chooseGameBtn.addEventListener('click', () => {
+        window.location.href = '../choose.html';
+    });
     document.addEventListener('keydown', handleKeyDown);
     
     // Load first question

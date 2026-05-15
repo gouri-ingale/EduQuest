@@ -346,21 +346,34 @@ function startGame() {
 function endGame() {
   cancelAnimationFrame(G.raf); G.paused = true;
   sfx.gameover();
-  const key = `ss_lb_${G.difficulty}`;
-  let lb = JSON.parse(localStorage.getItem(key) || '[]');
-  lb.push({ name: G.playerName, score: G.score, puzzles: G.puzzleNum, ops: G.totalOps, maxCombo: G.maxCombo, date: Date.now() });
-  lb.sort((a, b) => b.score - a.score); lb = lb.slice(0, 10);
-  localStorage.setItem(key, JSON.stringify(lb));
-  const isNewBest = lb[0].score === G.score && lb.filter(e => e.score === G.score && e.date === lb[0].date).length === 1;
+  const percentage = Math.round((G.puzzleNum / 5) * 100);
+  saveGameToDB(percentage);
   document.getElementById('result-emoji').textContent = G.puzzleNum >= 5 ? '✦' : '✗';
   document.getElementById('result-title').textContent = G.puzzleNum >= 5 ? 'SURGE COMPLETE' : 'GAME OVER';
   document.getElementById('result-name').textContent = G.playerName;
   document.getElementById('result-score').textContent = String(G.score);
-  document.getElementById('result-hs').textContent = isNewBest ? '★ NEW HIGH SCORE!' : '';
+  document.getElementById('result-hs').textContent = '';
   document.getElementById('stat-puzzles').textContent = String(G.puzzleNum);
   document.getElementById('stat-ops').textContent = String(G.totalOps);
   document.getElementById('stat-maxcombo').textContent = String(G.maxCombo);
   setTimeout(() => showScreen('result'), 400);
+}
+
+function saveGameToDB(percentage) {
+  const username = localStorage.getItem('username') || G.playerName || 'Player';
+  fetch('/api/save-play', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      username,
+      gameName: 'stack-surge',
+      score: G.score,
+      percentage
+    })
+  }).then(() => {
+    const leaderboard = document.getElementById('leaderboard');
+    if (leaderboard && leaderboard.reloadLeaderboard) leaderboard.reloadLeaderboard();
+  }).catch(err => console.log('Error saving game:', err));
 }
 
 // ─────────────────────────────────────────
@@ -458,21 +471,16 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   document.getElementById('btn-leaderboard-main').addEventListener('click', () => {
-    renderLeaderboard(G.difficulty);
-    document.querySelectorAll('.tab-btn').forEach(t => t.classList.toggle('active', t.dataset.diff === G.difficulty));
     showScreen('leaderboard');
-  });
-  document.querySelectorAll('.tab-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active'); renderLeaderboard(btn.dataset.diff);
-    });
+    createLeaderboard('leaderboard', 'stack-surge', { compact: true });
   });
   document.getElementById('btn-back').addEventListener('click', () => showScreen('welcome'));
   document.getElementById('btn-again').addEventListener('click', startGame);
+  document.getElementById('btn-choose-result').addEventListener('click', () => {
+    window.location.href = '../choose.html';
+  });
   document.getElementById('btn-result-lb').addEventListener('click', () => {
-    renderLeaderboard(G.difficulty);
-    document.querySelectorAll('.tab-btn').forEach(t => t.classList.toggle('active', t.dataset.diff === G.difficulty));
     showScreen('leaderboard');
+    createLeaderboard('leaderboard', 'stack-surge', { compact: true });
   });
 });

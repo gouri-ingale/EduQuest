@@ -7,6 +7,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const stack  = document.getElementById('stack-card');
   const tree  = document.getElementById('tree-card');
   const gate  = document.getElementById('gate-card');
+  const logout = document.getElementById('logout-btn');
+
+  if (logout) {
+    logout.addEventListener('click', () => {
+      localStorage.removeItem('username');
+      window.location.href = 'login.html';
+    });
+  }
 
   if (airplane) {
     airplane.addEventListener('click', () => {

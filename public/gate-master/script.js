@@ -627,24 +627,29 @@ function endGame(){
   G.paused=true;
   cancelAnimationFrame(G.raf);
   sfx.over();
-  const key='gm_lb';
-  let lb=JSON.parse(localStorage.getItem(key)||'[]');
   const acc=G.shots>0?Math.round(G.hits/G.shots*100):0;
-  const entry={name:G.name,score:G.score,level:G.level,hits:G.hits,acc,date:Date.now()};
-  lb.push(entry);
-  lb.sort((a,b)=>b.score-a.score);lb=lb.slice(0,10);
-  localStorage.setItem(key,JSON.stringify(lb));
-  const isHigh=lb[0].date===entry.date&&lb[0].score===entry.score;
-
-  document.getElementById('r-icon').textContent=G.level>=2?'🏆':'⚡';
-  document.getElementById('r-title').textContent=G.level>=2?'Master Engineer!':'Simulation Over!';
+  saveGameToDB(acc);
+  document.getElementById('r-icon').textContent='?';
+  document.getElementById('r-title').textContent=G.level>=2?'Circuit Mastered!':'Simulation Complete!';
+  document.getElementById('r-hs').textContent='';
   document.getElementById('r-name').textContent=G.name;
   document.getElementById('r-score').textContent=String(G.score);
-  document.getElementById('r-hs').textContent=isHigh?'⭐ New High Score! ⭐':'';
   document.getElementById('s-lvl').textContent=G.level>=2?'2':'1';
   document.getElementById('s-hits').textContent=String(G.hits);
   document.getElementById('s-acc').textContent=acc+'%';
   setTimeout(()=>showScreen('result'),500);
+}
+
+function saveGameToDB(percentage){
+  const username=localStorage.getItem('username')||G.name||'Player';
+  fetch('/api/save-play',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({username,gameName:'gate-master',score:G.score,percentage})
+  }).then(()=>{
+    const leaderboard=document.getElementById('leaderboard');
+    if(leaderboard&&leaderboard.reloadLeaderboard) leaderboard.reloadLeaderboard();
+  }).catch(err=>console.log('Error saving game:',err));
 }
 
 // ════════════════════════════════════════════
@@ -684,12 +689,15 @@ document.addEventListener('DOMContentLoaded',()=>{
   document.getElementById('btn-again').addEventListener('click',startGame);
 
   document.getElementById('btn-lb-main').addEventListener('click',()=>{
-    renderLB();
     showScreen('leaderboard');
+    createLeaderboard('leaderboard','gate-master',{ compact:true });
   });
   document.getElementById('btn-lb-result').addEventListener('click',()=>{
-    renderLB();
     showScreen('leaderboard');
+    createLeaderboard('leaderboard','gate-master',{ compact:true });
+  });
+  document.getElementById('btn-choose-result').addEventListener('click',()=>{
+    window.location.href='../choose.html';
   });
   document.getElementById('btn-back').addEventListener('click',()=>showScreen('welcome'));
 });

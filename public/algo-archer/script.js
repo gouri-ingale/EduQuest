@@ -930,23 +930,29 @@ function startGame(){
 function endGame(){
   cancelAnimationFrame(G.raf); G.paused=true;
   sfx.over();
-  const key=`aa_lb_${G.diff}`;
-  let lb=JSON.parse(localStorage.getItem(key)||'[]');
   const acc=G.shots>0?Math.round(G.hits/G.shots*100):0;
-  lb.push({name:G.name,score:G.score,level:G.level,hits:G.hits,acc,date:Date.now()});
-  lb.sort((a,b)=>b.score-a.score); lb=lb.slice(0,10);
-  localStorage.setItem(key,JSON.stringify(lb));
-  const isNew=lb[0].date===lb.find(e=>e.date===lb[0].date)?.date&&lb[0].score===G.score;
-
-  document.getElementById('r-icon').textContent=G.level>=4?'🏆':G.level>=2?'🏹':'🎯';
-  document.getElementById('r-title').textContent=G.level>=3?'Expert Archer!':'Quiver Empty!';
+  saveGameToDB(acc);
+  document.getElementById('r-icon').textContent='??';
+  document.getElementById('r-title').textContent=G.lives>0?'Quest Complete!':'Game Over!';
+  document.getElementById('r-hs').textContent='';
   document.getElementById('r-name').textContent=G.name;
   document.getElementById('r-score').textContent=String(G.score);
-  document.getElementById('r-hs').textContent=isNew?'⭐ New High Score! ⭐':'';
   document.getElementById('s-lvl').textContent=String(G.level);
   document.getElementById('s-hits').textContent=String(G.hits);
   document.getElementById('s-acc').textContent=acc+'%';
   setTimeout(()=>showScreen('result'),400);
+}
+
+function saveGameToDB(percentage){
+  const username=localStorage.getItem('username')||G.name||'Player';
+  fetch('/api/save-play',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({username,gameName:'algo-archer',score:G.score,percentage})
+  }).then(()=>{
+    const leaderboard=document.getElementById('leaderboard');
+    if(leaderboard&&leaderboard.reloadLeaderboard) leaderboard.reloadLeaderboard();
+  }).catch(err=>console.log('Error saving game:',err));
 }
 
 // ═══════════════════════════════════════════
@@ -1040,20 +1046,15 @@ document.addEventListener('DOMContentLoaded',()=>{
 
   // Leaderboard
   document.getElementById('btn-lb-main').addEventListener('click',()=>{
-    renderLB(G.diff);
-    document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.diff===G.diff));
     showScreen('leaderboard');
+    createLeaderboard('leaderboard','algo-archer',{ compact:true });
   });
   document.getElementById('btn-lb-result').addEventListener('click',()=>{
-    renderLB(G.diff);
-    document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.diff===G.diff));
     showScreen('leaderboard');
+    createLeaderboard('leaderboard','algo-archer',{ compact:true });
   });
-  document.querySelectorAll('.tab').forEach(b=>{
-    b.addEventListener('click',()=>{
-      document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
-      b.classList.add('active'); renderLB(b.dataset.diff);
-    });
+  document.getElementById('btn-choose-result').addEventListener('click',()=>{
+    window.location.href='../choose.html';
   });
   document.getElementById('btn-back').addEventListener('click',()=>showScreen('welcome'));
 

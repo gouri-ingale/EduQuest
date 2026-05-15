@@ -123,7 +123,8 @@ body{
 .end-card h2{ color:var(--neon-cyan); margin-bottom:12px }
 .end-card p{ font-size:18px; margin-bottom:6px }
 .end-card button{ padding:10px 18px; border-radius:8px; border:none; cursor:pointer }
-#goBack{ background:transparent; color:#eaf9ff; border:1px solid rgba(255,255,255,0.06) }
+#goBack,
+#chooseGame{ background:transparent; color:#eaf9ff; border:1px solid rgba(255,255,255,0.06) }
 
 @media (max-width:720px){
   .start-card{ padding:20px; }

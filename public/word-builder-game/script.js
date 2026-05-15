@@ -58,6 +58,7 @@ function showGameOver() {
       <h1 style="color:#7dd3fc;">Game Over</h1>
       <h2>Your Final Score: <span style="color:#facc15">${score}</span></h2>
       <button onclick="location.reload()" style="margin-top:20px;padding:14px 24px;border-radius:10px;background:#7dd3fc;color:#03202f;font-weight:700;font-size:18px;cursor:pointer;border:0">Restart Game</button>
+      <button onclick="window.location.href='../choose.html'" style="margin-top:20px;margin-left:10px;padding:14px 24px;border-radius:10px;background:transparent;color:#7dd3fc;font-weight:700;font-size:18px;cursor:pointer;border:1px solid #7dd3fc">Choose Game</button>
       <div id="leaderboard"></div>
     </div>
   `;

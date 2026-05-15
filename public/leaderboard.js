@@ -3,7 +3,10 @@ const GAME_LABELS = {
   "shooter-game": "Gun Shooter",
   "bubble-game": "Bubble Pop Quiz",
   "word-builder-game": "Word Builder",
-  "coding-race-game": "Coding Race"
+  "coding-race-game": "Coding Race",
+  "stack-surge": "Stack Surge",
+  "algo-archer": "Algo Archer",
+  "gate-master": "Gate Master"
 };
 
 function createLeaderboard(containerId, defaultGameName, options = {}) {

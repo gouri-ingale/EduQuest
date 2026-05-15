@@ -423,10 +423,9 @@ function endGame() {
   G.bubbles.forEach(b => b.el.remove());
   G.bubbles = [];
 
-  saveScore();
-
   const accuracy = G.attemptsTotal > 0
     ? Math.round((G.correctTotal / G.attemptsTotal) * 100) : 0;
+  saveGameToDB(accuracy);
 
   document.getElementById('result-name').textContent = `Well played, ${G.playerName}!`;
   document.getElementById('result-score').textContent = String(G.score);
@@ -434,18 +433,28 @@ function endGame() {
   document.getElementById('stat-correct').textContent = String(G.correctTotal);
   document.getElementById('stat-accuracy').textContent = `${accuracy}%`;
 
-  const hs = getHighScore(G.difficulty);
-  if (G.score >= hs) {
-    document.getElementById('result-hs').textContent = '🏆 New High Score!';
-    document.getElementById('result-emoji').textContent = '🏆';
-    document.getElementById('result-title').textContent = 'Amazing!';
-  } else {
-    document.getElementById('result-hs').textContent = `Best: ${hs} pts`;
-    document.getElementById('result-emoji').textContent = '🎮';
-    document.getElementById('result-title').textContent = 'Game Over!';
-  }
+  document.getElementById('result-hs').textContent = '';
+  document.getElementById('result-emoji').textContent = '🎮';
+  document.getElementById('result-title').textContent = 'Game Over!';
 
   showScreen('result');
+}
+
+function saveGameToDB(percentage) {
+  const username = localStorage.getItem('username') || G.playerName || 'Player';
+  fetch('/api/save-play', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      username,
+      gameName: 'bubble-game',
+      score: G.score,
+      percentage
+    })
+  }).then(() => {
+    const leaderboard = document.getElementById('leaderboard');
+    if (leaderboard && leaderboard.reloadLeaderboard) leaderboard.reloadLeaderboard();
+  }).catch(err => console.log('Error saving game:', err));
 }
 
 // ─────────────────────────────────────────
@@ -487,10 +496,7 @@ function renderBoard(d) {
 
 function openLeaderboard(activeDiff) {
   showScreen('leaderboard');
-  document.querySelectorAll('.tab-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.getAttribute('data-diff') === activeDiff);
-  });
-  renderBoard(activeDiff);
+  createLeaderboard('leaderboard', 'bubble-game', { compact: true });
 }
 
 // ─────────────────────────────────────────
@@ -540,17 +546,13 @@ document.addEventListener('DOMContentLoaded', () => {
     openLeaderboard(G.difficulty);
   });
 
-  document.querySelectorAll('.tab-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      renderBoard(btn.getAttribute('data-diff'));
-    });
-  });
-
   document.getElementById('btn-again').addEventListener('click', () => {
     showScreen('welcome');
     initBgBubbles();
+  });
+
+  document.getElementById('btn-choose-result').addEventListener('click', () => {
+    window.location.href = '../choose.html';
   });
 
   document.getElementById('btn-result-lb').addEventListener('click', () => {

@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Fira+Code:wght@600&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet"/>
   <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="../leaderboard.css"/>
 </head>
 <body>
 
@@ -73,6 +74,7 @@
       </div>
       <button id="btn-again" class="btn primary">🏹 Shoot Again</button>
       <button id="btn-lb-result" class="btn ghost">🏆 Leaderboard</button>
+      <button id="btn-choose-result" class="btn ghost">Choose Game</button>
     </div>
   </div>
 
@@ -80,16 +82,12 @@
   <div id="screen-leaderboard" class="screen">
     <div class="lb-card">
       <h2 class="lb-title">🏆 Leaderboard</h2>
-      <div class="lb-tabs">
-        <button class="tab active" data-diff="easy">Easy</button>
-        <button class="tab" data-diff="medium">Medium</button>
-        <button class="tab" data-diff="hard">Hard</button>
-      </div>
-      <div id="lb-list" class="lb-list"></div>
+      <div id="leaderboard"></div>
       <button id="btn-back" class="btn ghost">← Back</button>
     </div>
   </div>
 
+  <script src="../leaderboard.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

@@ -8,6 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="../leaderboard.css" />
   </head>
   <body>
 
@@ -154,6 +155,7 @@
         </div>
         <button id="btn-again" class="btn btn-primary">▶ PLAY AGAIN</button>
         <button id="btn-result-lb" class="btn btn-ghost">◈ LEADERBOARD</button>
+        <button id="btn-choose-result" class="btn btn-ghost">CHOOSE GAME</button>
       </div>
     </div>
 
@@ -161,16 +163,12 @@
     <div id="screen-leaderboard" class="screen">
       <div class="lb-card">
         <h2 class="lb-title">◈ LEADERBOARD</h2>
-        <div class="lb-tabs">
-          <button class="tab-btn active" data-diff="easy">EASY</button>
-          <button class="tab-btn" data-diff="medium">MEDIUM</button>
-          <button class="tab-btn" data-diff="hard">HARD</button>
-        </div>
-        <div id="lb-list" class="lb-list"></div>
+        <div id="leaderboard"></div>
         <button id="btn-back" class="btn btn-ghost">← BACK</button>
       </div>
     </div>
 
+    <script src="../leaderboard.js"></script>
     <script src="script.js"></script>
   </body>
 </html>
